@@ -1,0 +1,18 @@
+name: rename
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in [0-9]*-*; do git mv "$f" "${f#*-}"; done
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -m "Strip number prefixes"
+            git push
+          fi
